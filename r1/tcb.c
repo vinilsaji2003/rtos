@@ -1,0 +1,63 @@
+#include<stdio.h>
+
+typedef enum {
+	READY,
+	RUNNING,
+	BLOCKED
+}task_state_t;
+
+
+typedef struct {
+	char name[16];
+	int id;
+	int priority;
+	task_state_t state;
+	void (*fn)(void *arg);
+	void *arg;
+
+}tcb_t;
+
+void led(void *arg){
+	printf("LED Blink task running\n");
+	(void)arg;
+}
+
+void temp(void *arg){
+	printf("The temperature is normal room temperature\n");
+	(void)arg;
+
+}
+
+void pressure (void *arg){
+	printf("The pressure is out of the roof\n");
+	(void)arg;
+
+}
+
+void schedule_run(tcb_t *tasks , size_t n , int rounds){
+	//(void)rounds;
+	for (int j=0 ; j < rounds ; j++){
+		tcb_t *tasksjr = tasks;
+		for (size_t i =0 ; i < n; i++){
+			tasksjr->fn(tasksjr->arg);
+			tasksjr++;
+		}
+	
+	}
+}
+int main (void) {
+	tcb_t tasks [] = {
+		{ .name = "Vinil", .id = 0 , .priority =0, .state = READY , .fn = temp, .arg = NULL},
+		{ .name = "Vinil1", .id = 1 , .priority =1, .state = READY , .fn = led, .arg = NULL},
+		{ .name = "Vinil2", .id = 2 , .priority =2, .state = READY , .fn = pressure, .arg = NULL}
+	};
+//	printf("name = %s\nid = %d\n priority =%d\n state = %d\n",first.name,first.id,first.priority,first.state);
+	tcb_t *p = tasks;
+//	printf("name = %s\nid = %d\n priority =%d\n state = %d",p->name,p->id,p->priority,p->state);
+	//first.fn(tasks->arg);
+	//p->fn(tasks->arg);
+	size_t length = sizeof(tasks) / sizeof(tasks[0]);
+	int rounds = 3;
+	schedule_run(p,length,rounds);
+	return 0;
+}
