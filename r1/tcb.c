@@ -22,6 +22,11 @@ typedef struct {
 
 }tcb_t;
 
+typedef struct node {
+	int value;
+	struct node *next;
+}node_t;
+
 static tcb_t *current;
 
 void task_delay(uint32_t ticks){
@@ -70,7 +75,7 @@ int main (void) {
 	tcb_t tasks [] = {
 		{ .name = "Vinil", .id = 0 , .priority =0, .state = READY , .fn = temp, .arg = NULL},
 		{ .name = "Vinil1", .id = 1 , .priority =1, .state = READY , .fn = led, .arg = NULL},
-		{ .name = "Vinil2", .id = 2 , .priority =2, .state = BLOCKED , .fn = pressure, .arg = NULL}
+		{ .name = "Vinil2", .id = 2 , .priority =2, .state = READY , .fn = pressure, .arg = NULL}
 	};
 //	printf("name = %s\nid = %d\n priority =%d\n state = %d\n",first.name,first.id,first.priority,first.state);
 	tcb_t *p = tasks;
