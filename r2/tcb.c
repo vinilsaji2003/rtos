@@ -23,13 +23,17 @@ typedef struct tcb{
 
 }tcb_t;
 
-typedef struct node {
-	int value;
-	struct node *next;
-}node_t;
 
 static tcb_t *current;
-
+void list_push_front(tcb_t **head , tcb_t *t){
+	if(*head == NULL){
+		*head = t;
+		t->next = NULL;
+	} else {
+		t->next = *head;
+		*head = t;
+	}
+}
 void task_delay(uint32_t ticks){
 	current->state = BLOCKED;
 	current->wake_tick = tick +ticks;
@@ -53,13 +57,13 @@ void pressure (void *arg){
 
 }
 
-void schedule_run(tcb_t *tasks , size_t n , int rounds){
+void schedule_run(tcb_t *tasks , int rounds){
 	//(void)rounds;
 	for (int j=0 ; j < rounds ; j++){
 		tick++;
 		printf("----tick %d----\n",tick);
 		tcb_t *tasksjr = tasks;
-		for (size_t i =0 ; i < n; i++){
+		while (tasksjr != NULL){
 			if (tasksjr-> state == BLOCKED && tick >= (tasksjr->wake_tick)){
 				tasksjr->state = READY;
 			}
@@ -74,9 +78,9 @@ void schedule_run(tcb_t *tasks , size_t n , int rounds){
 }
 int main (void) {
 	tcb_t tasks [] = {
-		{ .name = "Vinil", .id = 0 , .priority =0, .state = READY , .fn = temp, .arg = NULL, .next = &tasks[1]},
-		{ .name = "Vinil1", .id = 1 , .priority =1, .state = READY , .fn = led, .arg = NULL, .next = &tasks[2]},
-		{ .name = "Vinil2", .id = 2 , .priority =2, .state = READY , .fn = pressure, .arg = NULL , .next = NULL}
+		{ .name = "Vinil", .id = 0 , .priority =0, .state = READY , .fn = temp, .arg = NULL},
+		{ .name = "Vinil1", .id = 1 , .priority =1, .state = READY , .fn = led, .arg = NULL},
+		{ .name = "Vinil2", .id = 2 , .priority =2, .state = READY , .fn = pressure, .arg = NULL}
 	};
 //	printf("name = %s\nid = %d\n priority =%d\n state = %d\n",first.name,first.id,first.priority,first.state);
 	tcb_t *p = tasks;
@@ -84,9 +88,13 @@ int main (void) {
 //	printf("name = %s\nid = %d\n priority =%d\n state = %d",p->name,p->id,p->priority,p->state);
 	//first.fn(tasks->arg);
 	//p->fn(tasks->arg);
-	tcb_t *head = &tasks[0];
+	tcb_t *head = NULL;
+	list_push_front(&head,&tasks[0]);
+	list_push_front(&head,&tasks[1]);
+	list_push_front(&head,&tasks[2]);
 	size_t length = sizeof(tasks) / sizeof(tasks[0]);
+	(void)length;
 	int rounds = 6;
-	schedule_run(head,length,rounds);
+	schedule_run(head,rounds);
 	return 0;
 }
