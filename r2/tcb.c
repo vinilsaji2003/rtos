@@ -34,6 +34,22 @@ void list_push_front(tcb_t **head , tcb_t *t){
 		*head = t;
 	}
 }
+
+void list_remove(tcb_t **head,tcb_t *t){
+	tcb_t * cur = *head;
+	tcb_t *prev = NULL;
+	while (cur != NULL){
+		if (cur == t){
+			if (prev == NULL){
+				*head = NULL;
+				cur = NULL;
+			} else {
+				
+			}
+		}
+	}
+
+}
 void task_delay(uint32_t ticks){
 	current->state = BLOCKED;
 	current->wake_tick = tick +ticks;
@@ -91,6 +107,7 @@ int main (void) {
 	tcb_t *head = NULL;
 	list_push_front(&head,&tasks[0]);
 	list_push_front(&head,&tasks[1]);
+	list_remove(&head,&tasks[0]);
 	list_push_front(&head,&tasks[2]);
 	size_t length = sizeof(tasks) / sizeof(tasks[0]);
 	(void)length;
