@@ -25,6 +25,10 @@ typedef struct tcb{
 
 
 static tcb_t *current;
+
+static tcb_t *ready_head  = NULL;
+static tcb_t *delayed_head = NULL;
+
 void list_push_front(tcb_t **head , tcb_t *t){
 	if(*head == NULL){
 		*head = t;
@@ -79,6 +83,8 @@ void list_print(const tcb_t *head){
 void task_delay(uint32_t ticks){
 	current->state = BLOCKED;
 	current->wake_tick = tick +ticks;
+	list_remove(&ready_head,current);
+	list_push_back(&delayed_head,current);
 }
 
 void led(void *arg){
@@ -99,21 +105,31 @@ void pressure (void *arg){
 
 }
 
-void schedule_run(tcb_t *tasks , int rounds){
+void schedule_run(int rounds){
 	//(void)rounds;
 	for (int j=0 ; j < rounds ; j++){
 		tick++;
 		printf("----tick %d----\n",tick);
-		tcb_t *tasksjr = tasks;
-		while (tasksjr != NULL){
-			if (tasksjr-> state == BLOCKED && tick >= (tasksjr->wake_tick)){
-				tasksjr->state = READY;
+		tcb_t *cur = delayed_head;
+		tcb_t  *next = NULL;
+		while (cur != NULL){
+			next  = cur  -> next;
+			if (tick >= (cur ->wake_tick)){
+				cur->state = READY;
+				list_remove(&delayed_head,cur);
+				list_push_back(&ready_head,cur);
+
 			}
-			if(tasksjr->state == READY){
-				current = tasksjr;
-				tasksjr->fn(tasksjr->arg);
-			}
-			tasksjr = tasksjr -> next;
+			cur = next;
+		}
+		cur = ready_head;
+		next =NULL;
+		while(cur != NULL){
+			next  = cur -> next;
+			current = cur;
+			cur->fn(cur->arg);
+			cur = next;
+		
 		}
 	
 	}
@@ -131,22 +147,14 @@ int main (void) {
 //	printf("name = %s\nid = %d\n priority =%d\n state = %d",p->name,p->id,p->priority,p->state);
 	//first.fn(tasks->arg);
 	//p->fn(tasks->arg);
-	tcb_t *head = NULL;
-	list_push_front(&head,&tasks[0]);
-	list_push_front(&head,&tasks[1]);
+	//tcb_t *head = NULL;
+	list_push_front(&ready_head,&tasks[0]);
+	list_push_front(&ready_head,&tasks[1]);
 	//list_remove(&head,&tasks[0]);
-	list_push_front(&head,&tasks[2]);
+	list_push_front(&ready_head,&tasks[2]);
 	size_t length = sizeof(tasks) / sizeof(tasks[0]);
 	(void)length;
 	int rounds = 6;
-	(void)rounds;
-	//schedule_run(head,rounds);
-	list_print(head);
-	printf("Removing led\n");
-	list_remove(&head,&tasks[1]);
-	list_print(head);
-	printf("After adding to back\n");
-	list_push_back(&head,&tasks[1]);
-	list_print(head);
+	schedule_run(rounds);
 	return 0;
 }
