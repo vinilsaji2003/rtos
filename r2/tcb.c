@@ -41,14 +41,26 @@ void list_remove(tcb_t **head,tcb_t *t){
 	while (cur != NULL){
 		if (cur == t){
 			if (prev == NULL){
-				*head = NULL;
-				cur = NULL;
+				*head = cur -> next;
 			} else {
-				
+				prev -> next = cur -> next;
 			}
+			cur -> next = NULL;
+			return;
 		}
+		prev = cur;
+		cur  = cur -> next;
 	}
 
+}
+
+void list_print(const tcb_t *head){
+	const tcb_t  * cur = head;
+	while (cur !=  NULL){
+		printf("%s\n",cur->name);
+		cur = cur ->  next;
+	}
+	
 }
 void task_delay(uint32_t ticks){
 	current->state = BLOCKED;
@@ -92,11 +104,12 @@ void schedule_run(tcb_t *tasks , int rounds){
 	
 	}
 }
+
 int main (void) {
 	tcb_t tasks [] = {
-		{ .name = "Vinil", .id = 0 , .priority =0, .state = READY , .fn = temp, .arg = NULL},
-		{ .name = "Vinil1", .id = 1 , .priority =1, .state = READY , .fn = led, .arg = NULL},
-		{ .name = "Vinil2", .id = 2 , .priority =2, .state = READY , .fn = pressure, .arg = NULL}
+		{ .name = "temperature", .id = 0 , .priority =0, .state = READY , .fn = temp, .arg = NULL},
+		{ .name = "led", .id = 1 , .priority =1, .state = READY , .fn = led, .arg = NULL},
+		{ .name = "pressure", .id = 2 , .priority =2, .state = READY , .fn = pressure, .arg = NULL}
 	};
 //	printf("name = %s\nid = %d\n priority =%d\n state = %d\n",first.name,first.id,first.priority,first.state);
 	tcb_t *p = tasks;
@@ -107,11 +120,16 @@ int main (void) {
 	tcb_t *head = NULL;
 	list_push_front(&head,&tasks[0]);
 	list_push_front(&head,&tasks[1]);
-	list_remove(&head,&tasks[0]);
+	//list_remove(&head,&tasks[0]);
 	list_push_front(&head,&tasks[2]);
 	size_t length = sizeof(tasks) / sizeof(tasks[0]);
 	(void)length;
 	int rounds = 6;
-	schedule_run(head,rounds);
+	(void)rounds;
+	//schedule_run(head,rounds);
+	list_print(head);
+	printf("Removing led\n");
+	list_remove(&head,&tasks[1]);
+	list_print(head);
 	return 0;
 }
