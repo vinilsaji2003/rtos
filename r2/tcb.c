@@ -71,7 +71,20 @@ void list_remove(tcb_t **head,tcb_t *t){
 	}
 
 }
-
+void list_insert_sorted(tcb_t *t){
+	tcb_t * cur = delayed_head;
+	tcb_t *prev = NULL;
+	while(cur !=NULL && cur->wake_tick <= t -> wake_tick){
+		prev = cur;
+		cur = cur -> next;
+	}
+	t ->  next = cur;
+	if (prev== NULL){
+		delayed_head = t;
+	}else {
+		prev -> next = t;
+	}
+}
 void list_print(const tcb_t *head){
 	const tcb_t  * cur = head;
 	while (cur !=  NULL){
@@ -84,24 +97,26 @@ void task_delay(uint32_t ticks){
 	current->state = BLOCKED;
 	current->wake_tick = tick +ticks;
 	list_remove(&ready_head,current);
-	list_push_back(&delayed_head,current);
+	list_insert_sorted(current);
 }
 
 void led(void *arg){
 	printf("LED Blink task running\n");
 	(void)arg;
-	task_delay(2);
+	task_delay(12);
 }
 
 void temp(void *arg){
 	printf("The temperature is normal room temperature\n");
 	(void)arg;
+	task_delay(5);
 
 }
 
 void pressure (void *arg){
 	printf("The pressure is out of the roof\n");
 	(void)arg;
+	task_delay(7);
 
 }
 
@@ -154,7 +169,16 @@ int main (void) {
 	list_push_front(&ready_head,&tasks[2]);
 	size_t length = sizeof(tasks) / sizeof(tasks[0]);
 	(void)length;
-	int rounds = 6;
+	int rounds = 50;
 	schedule_run(rounds);
+
+	printf("Test for the sorted list \n");
+	tasks[2].wake_tick = 7;
+	tasks[1].wake_tick = 12;
+	tasks[0].wake_tick = 5;
+
+
+	list_print(delayed_head);
+
 	return 0;
 }
