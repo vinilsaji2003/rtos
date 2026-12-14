@@ -35,6 +35,20 @@ void list_push_front(tcb_t **head , tcb_t *t){
 	}
 }
 
+void list_push_back(tcb_t  **head, tcb_t *t){
+	tcb_t *cur = *head;
+	if (*head == NULL){
+		*head = t;
+	} else {
+		while (cur->next != NULL){
+			cur = cur -> next ;
+		}
+	cur -> next = t;
+	}
+	t -> next = NULL;
+
+}
+
 void list_remove(tcb_t **head,tcb_t *t){
 	tcb_t * cur = *head;
 	tcb_t *prev = NULL;
@@ -130,6 +144,9 @@ int main (void) {
 	list_print(head);
 	printf("Removing led\n");
 	list_remove(&head,&tasks[1]);
+	list_print(head);
+	printf("After adding to back\n");
+	list_push_back(&head,&tasks[1]);
 	list_print(head);
 	return 0;
 }
