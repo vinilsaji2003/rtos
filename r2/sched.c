@@ -108,34 +108,46 @@ void schedule_run(int rounds){
 		}
 	}
 }
-void temp(void *arg){
-	printf("The temperature is on another level\n");
+void key_scan(void *arg){
+	printf("key : sampling the key\n");
+	(void)arg;
+	task_delay(1);
+
+}
+void sidetone(void *arg){
+	printf("sidetone  : buzzer follows the key\n");
+	(void)arg;
+	task_delay(2);
+}
+
+void decoder(void *arg){
+	printf("decoder : dots/dashes to letters\n");
 	(void)arg;
 	task_delay(5);
-
 }
-void pressure(void *arg){
-	printf("The pressure here is ravishing\n");
+
+void display(void *arg){
+	printf("display : refreshing the screen\n");
 	(void)arg;
-	task_delay(7);
+	task_delay(20);
 }
-
-void led(void *arg){
-	printf("The led  glows like stars in the night sky\n");
+void uart_log(void *arg){
+	printf("log : sending text to the  pc\n");
 	(void)arg;
-	task_delay(12);
+	task_delay(50);
 }
-
 int main(void){
 	tcb_t tasks[] = {
-		{.name = "temp" , .state = READY , .fn = temp , .arg = NULL },
-		{.name = "pressure" , .state = READY , .fn = pressure , .arg = NULL },
-		{.name = "led" , .state = READY , .fn = led , .arg = NULL }	
+		{.name = "KEY SCAN" , .state = READY , .fn = key_scan , .arg = NULL },
+		{.name = "SIDE TONE" , .state = READY , .fn = sidetone , .arg = NULL },
+		{.name = "DECODER" , .state = READY , .fn = decoder , .arg = NULL },	
+		{.name = "DISPLAY" , .state = READY , .fn = display , .arg = NULL },
+		{.name = "UART LOG" , .state = READY , .fn = uart_log , .arg = NULL }	
 	};
 	list_push_back(&ready_head,&tasks[0]);
 	list_push_back(&ready_head,&tasks[1]);
 	list_push_back(&ready_head,&tasks[2]);
-	int rounds = 50;
+	int rounds = 100;
 	schedule_run(rounds);
 	printf("THE SORTED LIST \n");
 	list_print(delayed_head);
