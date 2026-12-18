@@ -92,13 +92,11 @@ void schedule_run(int rounds){
 		printf("-----tick %d------\n",tick);
 		tcb_t * cur = delayed_head;
 		tcb_t * next = NULL;
-		while (cur != NULL){
+		while (cur != NULL && tick >= cur -> wake_tick){
 			next = cur -> next;
-			if(tick >= cur -> wake_tick){
-				cur ->  state = READY;
-				list_remove(&delayed_head,cur);
-				list_push_back(&ready_head,cur);
-			}
+			cur ->  state = READY;
+			list_remove(&delayed_head,cur);
+			list_push_back(&ready_head,cur);
 			cur = next;
 		}
 		cur = ready_head;
