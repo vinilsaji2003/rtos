@@ -6,7 +6,7 @@ extern uint32_t _sdata;
 extern uint32_t _edata;
 extern uint32_t _sbss;
 extern uint32_t _ebss;
-
+volatile uint32_t Systick_Counter = 0;
 int main(void);
 
 void Reset_Handler(void){
@@ -28,7 +28,32 @@ void Reset_Handler(void){
 	}
 }
 
+
+void Systick_Handler(void){
+		Systick_Counter++;
+}
+
+void Default_Handler(void){
+	while(1){
+		//Just a forever loop
+	}
+}
+
 const uint32_t vector_table[] __attribute__((section(".isr_vector"))) = {
 	(uint32_t)(&_e_stack),
-	(uint32_t)Reset_Handler
+	(uint32_t)Reset_Handler,
+	(uint32_t)Default_Handler,
+	(uint32_t)Default_Handler,
+	(uint32_t)Default_Handler,
+	(uint32_t)Default_Handler,
+	(uint32_t)Default_Handler,
+	0,
+	0,
+	0,
+	0,
+	(uint32_t)Default_Handler,
+	(uint32_t)Default_Handler,
+	0,
+	(uint32_t)Default_Handler,
+	(uint32_t)Systick_Handler
 };

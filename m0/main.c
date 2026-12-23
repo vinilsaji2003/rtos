@@ -11,6 +11,8 @@
 #define USART2_CR1    ((volatile uint32_t *)0x4000440C)
 #define USART2_SR    ((volatile uint32_t *)0x40004400)  
 #define USART2_DR    ((volatile uint32_t *)0x40004404)
+
+
 void uart2_init(void)
 {
     *RCC_AHB1ENR |= (1u << 0);
